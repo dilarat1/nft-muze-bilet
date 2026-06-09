@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Müze NFT — Türkiye'nin tarihi mekanlarını NFT bilet olarak topla, kullan ve hediye et!">
+  <title>Müze NFT — Blockchain Bilet Platformu</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>">
+</head>
+<body>
+
+  <!-- ══ NAVBAR ══════════════════════════════════════════════ -->
+  <nav class="nav">
+    <a href="#" class="nav-brand"><span class="brand-icon">🏛️</span><span class="brand-text">Müze<span class="brand-nft">NFT</span></span></a>
+    <div class="nav-center" id="userTabs" style="display:none">
+      <button class="tab-btn active" data-tab="explore">🎫 Keşfet</button>
+      <button class="tab-btn" data-tab="collection">📦 Koleksiyonum <span class="tab-count" id="collCount">0</span></button>
+      <button class="tab-btn" data-tab="leaderboard">🏆 Skor</button>
+      <button class="tab-btn" data-tab="rewards">🛒 Mağaza</button>
+    </div>
+    <div class="nav-center" id="adminTabs" style="display:none">
+      <button class="tab-btn active" data-tab="admin-verify">🔐 Yönetim & Onaylar</button>
+      <button class="tab-btn" data-tab="admin-sales">📈 Satıştakiler</button>
+      <button class="tab-btn" data-tab="admin-history">📅 Geçmiş Analiz</button>
+      <button class="tab-btn" data-tab="admin-leaderboard">🏆 Ziyaret Skoru</button>
+    </div>
+    <div class="nav-right">
+      <div class="wallet-badge" id="walletInfo" style="display:none"></div>
+      <button class="btn btn-outline btn-sm" id="disconnectBtn" style="display:none" onclick="handleDisconnect()">🚪 Çıkış</button>
+      <button class="btn btn-primary btn-sm" id="connectBtn">🦊 Cüzdan Bağla</button>
+    </div>
+  </nav>
+
+  <!-- ══ STATS BAR (after connect) ═══════════════════════════ -->
+  <div class="stats-bar" id="statsBar" style="display:none">
+    <div class="sb-item"><span class="sb-val" id="uPts">0</span><span class="sb-lbl">Puan</span></div>
+    <div class="sb-item"><span class="sb-val" id="uBought">0</span><span class="sb-lbl">Alınan</span></div>
+    <div class="sb-item"><span class="sb-val" id="uUsed">0</span><span class="sb-lbl">Kullanılan</span></div>
+    <div class="sb-item"><span class="sb-val" id="uGifted">0</span><span class="sb-lbl">Hediye</span></div>
+  </div>
+
+  <!-- ══ HERO ════════════════════════════════════════════════ -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <h1 class="hero-title">Türkiye'nin Tarihi<br>Mekanlarını <span class="gold-text">Keşfet</span></h1>
+      <p class="hero-sub">24 müze ve antik kenti NFT bilet olarak topla, ziyaret et, puan kazan ve arkadaşlarınla paylaş.</p>
+
+    </div>
+  </section>
+
+  <!-- ══ PANELS ══════════════════════════════════════════════ -->
+
+  <!-- EXPLORE (always visible, default) -->
+  <div class="tab-panel active" id="panel-explore">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Trendler</h2>
+        <div class="filter-pills">
+          <span class="pill active" onclick="filterTier(this,'all')">Tümü</span>
+          <span class="pill" onclick="filterTier(this,'legendary')">⭐ Efsanevi</span>
+          <span class="pill" onclick="filterTier(this,'premium')">💠 Premium</span>
+          <span class="pill" onclick="filterTier(this,'standard')">🎫 Standart</span>
+        </div>
+      </div>
+      <div class="nft-grid" id="marketGrid"></div>
+    </section>
+  </div>
+
+  <!-- COLLECTION -->
+  <div class="tab-panel" id="panel-collection">
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">📦 Koleksiyonum</h2></div>
+      <div class="collection-grid" id="collGrid">
+        <div class="empty-state"><div class="empty-icon">🎫</div><div class="empty-text">Cüzdanını bağla ve koleksiyonunu gör</div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="tab-panel" id="panel-leaderboard">
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">🏆 Skor Tablosu</h2></div>
+      <div class="panel">
+        <div class="lb-info">
+          <span>🎫 Satın Al = <b>+puan (tipe göre)</b></span>
+          <span>🏛️ Kullan = <b>+30</b></span>
+          <span>🎁 Hediye = <b>+15</b></span>
+        </div>
+        <table class="lb-table"><thead><tr><th>#</th><th>Cüzdan</th><th>Puan</th><th>Aldı</th><th>Kullandı</th><th>Hediye</th></tr></thead><tbody id="lbBody"><tr><td colspan="6" class="empty-td">Henüz skor yok</td></tr></tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <!-- REWARDS -->
+  <div class="tab-panel" id="panel-rewards">
+    <section class="section">
+      <div class="section-head"><h2 class="section-title">🛒 Puan Mağazası</h2></div>
+      <p class="section-sub">Topladığın puanlarla özel koleksiyoner rozetleri al!</p>
+      <div class="reward-grid" id="rewardGrid"></div>
+    </section>
+  </div>
+
+  <!-- ADMIN SALES -->
+  <div class="tab-panel" id="panel-admin-sales">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">📈 Bilet Satış Durumu (Gelecek 30 Gün)</h2>
+        <div class="section-sub" style="margin-bottom:0">Ayasofya Müzesi aktif satış durumları listelenmektedir.</div>
+      </div>
+      <div class="nft-grid" id="adminSalesGrid"></div>
+    </section>
+  </div>
+
+  <!-- ADMIN HISTORY -->
+  <div class="tab-panel" id="panel-admin-history">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">📅 Geçmiş Analiz (Son 30 Gün)</h2>
+        <div class="section-sub" style="margin-bottom:0">Geçmişe dönük bilet satış ve müzeye giriş istatistikleri.</div>
+      </div>
+      <div class="panel">
+        <div class="lb-info" style="display:flex; justify-content:space-around; margin-bottom:1.5rem; background:var(--bg3); padding:1rem; border-radius:10px; border:1px solid var(--brd)">
+          <div style="text-align:center">
+            <span style="display:block; font-size:0.7rem; color:var(--txt3)">TOPLAM ZİYARETÇİ GİRİŞİ</span>
+            <span style="font-size:1.5rem; font-weight:800; color:var(--ok)" id="aHistTotalUsed">0</span>
+          </div>
+          <div style="text-align:center; border-left:1px solid var(--brd); padding-left:1.5rem">
+            <span style="display:block; font-size:0.7rem; color:var(--txt3)">TOPLAM SATILAN BİLET</span>
+            <span style="font-size:1.5rem; font-weight:800; color:var(--gold)" id="aHistTotalSold">0</span>
+          </div>
+          <div style="text-align:center; border-left:1px solid var(--brd); padding-left:1.5rem">
+            <span style="display:block; font-size:0.7rem; color:var(--txt3)">TOPLAM HASILAT</span>
+            <span style="font-size:1.5rem; font-weight:800; color:var(--info)" id="aHistTotalRevenue">0 ETH</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="lb-table">
+            <thead>
+              <tr>
+                <th>Tarih</th>
+                <th>Satılan Bilet</th>
+                <th>Ziyaretçi Girişi (Kullanılan)</th>
+                <th>Toplam Hasılat (ETH)</th>
+                <th>Yoğunluk Durumu</th>
+              </tr>
+            </thead>
+            <tbody id="adminHistoryBody">
+              <tr><td colspan="5" class="empty-td">Veri yükleniyor...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN LEADERBOARD -->
+  <div class="tab-panel" id="panel-admin-leaderboard">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">🏆 Ziyaret Skoru (En Popüler Günler)</h2>
+        <div class="section-sub" style="margin-bottom:0">Bulunduğumuz ayın en çok ziyaretçi çeken günleri.</div>
+      </div>
+      <div class="panel">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>Sıra</th>
+              <th>Tarih</th>
+              <th>Toplam Ziyaretçi</th>
+              <th>Satış Adedi</th>
+              <th>Hasılat (ETH)</th>
+            </tr>
+          </thead>
+          <tbody id="adminLbBody">
+            <tr><td colspan="5" class="empty-td">Veri yükleniyor...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ADMIN VERIFY / MANAGEMENT -->
+  <div class="tab-panel" id="panel-admin-verify">
+    <section class="section admin-section">
+      <div class="section-head"><h2 class="section-title">🕌 Ayasofya — Yönetim Paneli</h2></div>
+      <div class="admin-stats-row">
+        <div class="as"><span class="as-val" id="aTotal">0</span><span class="as-lbl">Toplam</span></div>
+        <div class="as"><span class="as-val c-info" id="aActive">0</span><span class="as-lbl">Aktif</span></div>
+        <div class="as"><span class="as-val c-warn" id="aPending">0</span><span class="as-lbl">Bekleyen</span></div>
+        <div class="as"><span class="as-val c-ok" id="aUsed">0</span><span class="as-lbl">Kullanılmış</span></div>
+      </div>
+      <div class="admin-grid">
+        <div class="admin-panel">
+          <h3>🔍 Bilet Doğrula</h3>
+          <p>Kullanıcının gösterdiği Bilet ID ile doğrulama yapın</p>
+          <div class="input-row">
+            <input class="form-input" type="text" id="aVerifyId" placeholder="Örn: AYA-1234">
+            <button class="btn btn-primary" id="aVerifyBtn">🔍 Doğrula</button>
+          </div>
+          <div id="aVerifyResult"></div>
+        </div>
+        <div class="admin-panel">
+          <h3>⏳ Bekleyen Onaylar</h3>
+          <p>Kullanım talebi gönderen Ayasofya biletleri</p>
+          <div id="pendingList"></div>
+        </div>
+      </div>
+      <div class="admin-panel" style="margin-top:1rem">
+        <h3>📊 Tüm Ayasofya Biletleri</h3>
+        <p>Tarihe göre bilet durumları</p>
+        <div style="overflow-x:auto"><table class="lb-table"><thead><tr><th>ID</th><th>Sahip</th><th>Tarih</th><th>Durum</th><th>İşlem</th></tr></thead><tbody id="aTicketsBody"><tr><td colspan="5" class="empty-td">Bilet yok</td></tr></tbody></table></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ══ BUY MODAL ═══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="buyModal">
+    <div class="modal">
+      <div class="modal-header"><h3 class="modal-title">🎫 Bilet Al</h3><button class="modal-close" onclick="closeBuyModal()">✕</button></div>
+      <input type="hidden" id="bmId">
+      <div class="bm-preview">
+        <img class="bm-img" id="bmImg" src="" alt="">
+        <div class="bm-name" id="bmName"></div>
+        <div class="bm-city" id="bmCity"></div>
+        <div class="bm-tags"><span class="bm-price" id="bmPrice"></span><span class="bm-pts" id="bmPoints"></span></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📅 Ziyaret Tarihi Seçin</label>
+        <input class="form-input" type="date" id="bmDate" required>
+      </div>
+      <button class="btn btn-primary btn-lg btn-full" onclick="confirmBuy()">🎫 Satın Al</button>
+    </div>
+  </div>
+
+  <!-- ══ GIFT MODAL ══════════════════════════════════════════ -->
+  <div class="modal-overlay" id="giftModal">
+    <div class="modal">
+      <div class="modal-header"><h3 class="modal-title">🎁 Hediye Et</h3><button class="modal-close" onclick="closeGiftModal()">✕</button></div>
+      <input type="hidden" id="gTid">
+      <div class="form-group"><label class="form-label">Alıcı Cüzdan Adresi</label><input class="form-input" type="text" id="gAddr" placeholder="0x..."></div>
+      <button class="btn btn-primary btn-lg btn-full" onclick="confirmGift()">🎁 Hediye Et (+15 puan)</button>
+    </div>
+  </div>
+
+  <!-- ══ ADMIN STATS MODAL ══════════════════════════════════ -->
+  <div class="modal-overlay" id="adminStatsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">📈 Günlük Satış İstatistikleri</h3>
+        <button class="modal-close" onclick="closeAdminStatsModal()">✕</button>
+      </div>
+      <div class="bm-preview">
+        <img class="bm-img" id="asmImg" src="assets/nft_ayasofya.png" alt="Ayasofya" style="aspect-ratio:1/1; object-fit:cover; border-radius:10px;">
+        <div class="bm-name" id="asmDate" style="margin-top:0.5rem; font-weight:800; font-size:1.1rem; color:var(--gold)"></div>
+        <div class="bm-city" style="font-size:0.8rem; color:var(--txt2)">📍 İstanbul · Ayasofya Müzesi</div>
+      </div>
+      <div class="vr-card" style="margin-top:1rem; background:var(--bg3); border:1px solid var(--brd); border-radius:10px; padding:0.8rem; display:flex; flex-direction:column; gap:0.4rem">
+        <div class="vr-row" style="display:flex; justify-content:space-between; padding:0.3rem 0; border-bottom:1px solid var(--bgc); font-size:0.82rem;"><span class="vr-l" style="color:var(--txt2)">Satılan Bilet:</span><span class="vr-v" id="asmSold" style="color:var(--gold); font-weight:700">-</span></div>
+        <div class="vr-row" style="display:flex; justify-content:space-between; padding:0.3rem 0; border-bottom:1px solid var(--bgc); font-size:0.82rem;"><span class="vr-l" style="color:var(--txt2)">Arz Kapasitesi:</span><span class="vr-v" id="asmCapacity" style="font-weight:700">-</span></div>
+        <div class="vr-row" style="display:flex; justify-content:space-between; padding:0.3rem 0; border-bottom:1px solid var(--bgc); font-size:0.82rem;"><span class="vr-l" style="color:var(--txt2)">Toplam Gelir:</span><span class="vr-v" id="asmRevenue" style="color:var(--ok); font-weight:700">-</span></div>
+        <div class="vr-row" style="display:flex; justify-content:space-between; padding:0.3rem 0; font-size:0.82rem;"><span class="vr-l" style="color:var(--txt2)">Tahmini Ziyaretçi:</span><span class="vr-v" id="asmForecast" style="color:var(--info); font-weight:700">-</span></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-full" onclick="closeAdminStatsModal()" style="margin-top:1.2rem">Kapat</button>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer-brand"><span>🏛️</span> Müze NFT</div>
+    <p>Blockchain tabanlı müze bilet platformu</p>
+    <p class="footer-contract">Kontrat: <span class="mono">0xA48395BF4d6A0055D2368C55566075d3A5dD1267</span></p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/contract.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+  <script>
+    // Tier filter
+    function filterTier(el,tier){
+      document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
+      el.classList.add('active');
+      document.querySelectorAll('.nft-card').forEach(c=>{
+        c.style.display=(tier==='all'||c.dataset.tier===tier)?'':'none';
+      });
+    }
+  </script>
+</body>
+</html>
